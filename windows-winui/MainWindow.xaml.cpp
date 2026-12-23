@@ -388,7 +388,7 @@ uint64_t MainWindow::nodeIdForTreeNode(TreeViewNode const& tvNode) const {
     return 0;
 }
 
-uint64_t MainWindow::selectedNodeId() const {
+uint64_t MainWindow::selectedNodeId() {
     return nodeIdForTreeNode(MainTreeView().SelectedNode());
 }
 

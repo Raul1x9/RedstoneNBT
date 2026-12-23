@@ -70,7 +70,7 @@ private:
     void selectAndRevealNode(uint64_t nodeId);
     void beginInlineEdit(uint64_t nodeId);
 
-    uint64_t selectedNodeId() const;
+    uint64_t selectedNodeId();
     uint64_t nodeIdForTreeNode(winrt::Microsoft::UI::Xaml::Controls::TreeViewNode const& tvNode) const;
     void updateToolStates();
     void updateEmptyState();
