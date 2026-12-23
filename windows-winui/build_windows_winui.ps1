@@ -22,10 +22,10 @@ cargo build --release -p redstone-nbt-capi --target $RustTarget
 if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
 Pop-Location
 
-Write-Host "=== [2/4] Restoring NuGet packages (Windows App SDK + C++/WinRT) ==="
+Write-Host "=== [2/4] Restoring NuGet PackageReferences (Windows App SDK + C++/WinRT) ==="
 Push-Location $ScriptDir
-nuget restore packages.config -PackagesDirectory packages
-if ($LASTEXITCODE -ne 0) { throw "nuget restore failed with exit code $LASTEXITCODE" }
+msbuild RedstoneNBT.vcxproj /t:Restore /p:Configuration=$Configuration /p:Platform=$Platform /p:RestorePackagesConfig=false
+if ($LASTEXITCODE -ne 0) { throw "msbuild restore failed with exit code $LASTEXITCODE" }
 
 Write-Host "=== [3/4] Building WinUI 3 Native App ($Configuration | $Platform) ==="
 $SdkIncludeRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\Include"

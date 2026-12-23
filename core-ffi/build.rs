@@ -3,9 +3,11 @@ use std::fs;
 use std::path::PathBuf;
 
 fn main() {
-    cxx_build::bridge("src/lib.rs")
-        .std("c++20")
-        .compile("redstone_nbt_ffi_cxx");
+    let mut build = cxx_build::bridge("src/lib.rs");
+    build.std("c++20");
+    // Suppress GCC false-positive -Wmaybe-uninitialized inside cxx-generated Vec<T>::Vec() shim.
+    build.flag_if_supported("-Wno-maybe-uninitialized");
+    build.compile("redstone_nbt_ffi_cxx");
 
     println!("cargo:rerun-if-changed=src/lib.rs");
 
