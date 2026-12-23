@@ -396,14 +396,14 @@ dependencies = [
 
 [[package]]
 name = "redstone-nbt-capi"
-version = "2.0.0-dev"
+version = "2.0.0"
 dependencies = [
  "redstone-nbt-core",
 ]
 
 [[package]]
 name = "redstone-nbt-core"
-version = "2.0.0-dev"
+version = "2.0.0"
 dependencies = [
  "cesu8",
  "flate2",
@@ -417,7 +417,7 @@ dependencies = [
 
 [[package]]
 name = "redstone-nbt-ffi"
-version = "2.0.0-dev"
+version = "2.0.0"
 dependencies = [
  "cxx",
  "cxx-build",
