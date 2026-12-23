@@ -73,6 +73,7 @@ jobs:
     needs: rust-core-tests
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - platform: x64

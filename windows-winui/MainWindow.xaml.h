@@ -84,7 +84,7 @@ private:
     winrt::Microsoft::UI::Xaml::Media::Imaging::BitmapImage loadIcon(wchar_t const* filename);
     wchar_t const* iconFileForKind(uint8_t kind) const;
     winrt::Windows::UI::Color colorForBucket(uint8_t bucket) const;
-    void writeToOsClipboard(std::vector<uint8_t> const& bytes);
+    winrt::fire_and_forget writeToOsClipboard(std::vector<uint8_t> bytes);
     winrt::Windows::Foundation::IAsyncAction syncFromOsClipboardAsync();
 
     HWND m_hwnd{ nullptr };

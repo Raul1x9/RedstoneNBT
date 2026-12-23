@@ -55,7 +55,8 @@ MainWindow::MainWindow() {
 
 void MainWindow::setupWindowChrome() {
     Title(L"Redstone NBT");
-    if (auto nativeWin = this->try_as<::IWindowNative>()) {
+    Microsoft::UI::Xaml::Window win = *this;
+    if (auto nativeWin = win.try_as<::IWindowNative>()) {
         nativeWin->get_WindowHandle(&m_hwnd);
     }
 
@@ -112,7 +113,7 @@ void MainWindow::buildToolbar() {
         img.Height(16);
         img.Source(loadIcon(icon));
         b.Content(img);
-        ToolTipService::SetToolTip(b, box_value(tip));
+        ToolTipService::SetToolTip(b, box_value(hstring{ tip }));
         b.Click(handler);
         return b;
     };
@@ -174,9 +175,19 @@ void MainWindow::buildToolbar() {
 }
 
 BitmapImage MainWindow::loadIcon(wchar_t const* filename) {
-    auto full = (std::filesystem::path(m_assetsDir) / filename).wstring();
     BitmapImage img;
-    img.UriSource(Windows::Foundation::Uri(L"file:///" + full));
+    try {
+        auto full = (std::filesystem::path(m_assetsDir) / filename).generic_wstring();
+        std::wstring encoded;
+        encoded.reserve(full.size() + 16);
+        for (wchar_t ch : full) {
+            if (ch == L' ') encoded += L"%20";
+            else if (ch == L'#') encoded += L"%23";
+            else encoded.push_back(ch);
+        }
+        img.UriSource(Windows::Foundation::Uri(L"file:///" + encoded));
+    } catch (...) {
+    }
     return img;
 }
 
@@ -433,17 +444,20 @@ void MainWindow::setStatus(hstring const& msg) {
 
 // ---- OS Clipboard ----
 
-void MainWindow::writeToOsClipboard(std::vector<uint8_t> const& bytes) {
-    if (bytes.empty()) return;
-    DataPackage pkg;
-    InMemoryRandomAccessStream stream;
-    DataWriter writer(stream);
-    writer.WriteBytes(bytes);
-    writer.StoreAsync().get();
-    writer.DetachStream();
-    stream.Seek(0);
-    pkg.SetData(kClipboardFormat, stream);
-    Clipboard::SetContent(pkg);
+winrt::fire_and_forget MainWindow::writeToOsClipboard(std::vector<uint8_t> bytes) {
+    if (bytes.empty()) co_return;
+    try {
+        DataPackage pkg;
+        InMemoryRandomAccessStream stream;
+        DataWriter writer(stream);
+        writer.WriteBytes(bytes);
+        co_await writer.StoreAsync();
+        writer.DetachStream();
+        stream.Seek(0);
+        pkg.SetData(kClipboardFormat, stream);
+        Clipboard::SetContent(pkg);
+    } catch (...) {
+    }
 }
 
 Windows::Foundation::IAsyncAction MainWindow::syncFromOsClipboardAsync() {
@@ -514,8 +528,8 @@ winrt::fire_and_forget MainWindow::NewFile_Click(IInspectable const&, RoutedEven
     FileSavePicker picker;
     if (m_hwnd) picker.as<::IInitializeWithWindow>()->Initialize(m_hwnd);
     picker.SuggestedFileName(L"new.nbt");
-    picker.FileTypeChoices().Insert(L"Uncompressed NBT File", single_threaded_vector<hstring>({ L".nbt" }));
-    picker.FileTypeChoices().Insert(L"GZip-compressed NBT File", single_threaded_vector<hstring>({ L".dat", L".nbt" }));
+    picker.FileTypeChoices().Insert(L"Uncompressed NBT File", single_threaded_vector<hstring>(std::vector<hstring>{ L".nbt" }));
+    picker.FileTypeChoices().Insert(L"GZip-compressed NBT File", single_threaded_vector<hstring>(std::vector<hstring>{ L".dat", L".nbt" }));
 
     auto file = co_await picker.PickSaveFileAsync();
     if (!file) co_return;
@@ -600,8 +614,8 @@ winrt::fire_and_forget MainWindow::SaveAs_Click(IInspectable const&, RoutedEvent
     FileSavePicker picker;
     if (m_hwnd) picker.as<::IInitializeWithWindow>()->Initialize(m_hwnd);
     picker.SuggestedFileName(L"export.nbt");
-    picker.FileTypeChoices().Insert(L"GZip-compressed NBT File", single_threaded_vector<hstring>({ L".dat", L".nbt" }));
-    picker.FileTypeChoices().Insert(L"Uncompressed NBT File", single_threaded_vector<hstring>({ L".nbt" }));
+    picker.FileTypeChoices().Insert(L"GZip-compressed NBT File", single_threaded_vector<hstring>(std::vector<hstring>{ L".dat", L".nbt" }));
+    picker.FileTypeChoices().Insert(L"Uncompressed NBT File", single_threaded_vector<hstring>(std::vector<hstring>{ L".nbt" }));
 
     auto file = co_await picker.PickSaveFileAsync();
     if (!file) co_return;
@@ -831,7 +845,7 @@ winrt::fire_and_forget MainWindow::addTagAsync(uint8_t tagType) {
     if (isList) {
         listCombo.Header(box_value(L"Element Type"));
         for (auto const& [label, _] : listOpts) {
-            listCombo.Items().Append(box_value(label));
+            listCombo.Items().Append(box_value(hstring{ label }));
         }
         listCombo.SelectedIndex(0);
         content.Children().Append(listCombo);

@@ -19,14 +19,13 @@ App::App() {
 }
 
 void App::OnLaunched(LaunchActivatedEventArgs const&) {
-    auto mainWin = make<MainWindow>();
-    window = mainWin;
+    auto impl = make_self<MainWindow>();
+    window = *impl;
 
     // Parse Win32 CLI arguments (supports double-click file association & CLI paths)
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (argv) {
-        auto impl = get_self<MainWindow>(mainWin);
         for (int i = 1; i < argc; ++i) {
             impl->OpenPathFromCli(hstring{ argv[i] });
         }

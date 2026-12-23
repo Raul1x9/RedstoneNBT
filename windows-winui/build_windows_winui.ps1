@@ -17,17 +17,34 @@ $ArchSuffix = if ($Platform -eq "ARM64") { "arm64" } else { "x64" }
 Write-Host "=== [1/4] Building Rust redstone-nbt-capi ($RustTarget) ==="
 Push-Location $NativeDir
 rustup target add $RustTarget
+if ($LASTEXITCODE -ne 0) { throw "rustup target add failed with exit code $LASTEXITCODE" }
 cargo build --release -p redstone-nbt-capi --target $RustTarget
+if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
 Pop-Location
 
 Write-Host "=== [2/4] Restoring NuGet packages (Windows App SDK + C++/WinRT) ==="
 Push-Location $ScriptDir
 nuget restore packages.config -PackagesDirectory packages
+if ($LASTEXITCODE -ne 0) { throw "nuget restore failed with exit code $LASTEXITCODE" }
 
 Write-Host "=== [3/4] Building WinUI 3 Native App ($Configuration | $Platform) ==="
-msbuild RedstoneNBT.vcxproj /p:Configuration=$Configuration /p:Platform=$Platform /m
+$SdkIncludeRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\Include"
+if (Test-Path $SdkIncludeRoot) {
+    $Sdks = Get-ChildItem -Path $SdkIncludeRoot -Directory | Where-Object { $_.Name -like "10.*" } | Select-Object -ExpandProperty Name
+    Write-Host "Detected Windows SDKs: $($Sdks -join ', ')"
+}
 
-$OutDir = Join-Path $ScriptDir "$Platform\$Configuration"
+msbuild RedstoneNBT.vcxproj /p:Configuration=$Configuration /p:Platform=$Platform /m
+if ($LASTEXITCODE -ne 0) { throw "msbuild failed with exit code $LASTEXITCODE" }
+
+$BuildBase = Join-Path $ScriptDir "$Platform\$Configuration"
+$ExeFile = Get-ChildItem -Path $BuildBase -Filter "RedstoneNBT.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $ExeFile) {
+    throw "MSBuild succeeded but RedstoneNBT.exe was not found under $BuildBase"
+}
+$OutDir = $ExeFile.DirectoryName
+Write-Host "Located WinUI 3 output directory: $OutDir"
+
 $DistDir = Join-Path $ScriptDir "dist"
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
@@ -51,6 +68,7 @@ if ($BuildInstaller) {
     }
 
     & $IsccPath "/DAppVersion=$Version" "/DPlatform=$Platform" "/DSourceDir=$OutDir" "/DOutputDir=$DistDir" (Join-Path $ScriptDir "installer.iss")
+    if ($LASTEXITCODE -ne 0) { throw "iscc failed with exit code $LASTEXITCODE" }
     Write-Host "Installer created in: $DistDir"
 }
 
