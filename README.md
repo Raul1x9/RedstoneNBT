@@ -2,15 +2,14 @@
 
 <div align="center">
 
-<img src="src/RedstoneNBT/Assets/redstone-nbt-256.png" alt="Redstone NBT Icon" width="128" height="128" />
+<img src="assets/redstone-nbt-256.png" alt="Redstone NBT Icon" width="128" height="128" />
 
-### Modern, High-Performance, Cross-Platform Minecraft NBT & World Editor
+### Native, High-Performance Minecraft NBT & World Editor
 
 [![GitHub Release](https://img.shields.io/github/v/release/Raul1x9/RedstoneNBT?color=brightgreen)](https://github.com/Raul1x9/RedstoneNBT/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
-[![Avalonia UI](https://img.shields.io/badge/UI-Avalonia%2012-7052FF.svg)](https://avaloniaui.net/)
-[![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-blue.svg)](#installation--downloads)
+[![Core: Rust](https://img.shields.io/badge/Core-Rust-DEA584.svg)](https://www.rust-lang.org/)
+[![UI: Qt6 | Swift | WinUI 3](https://img.shields.io/badge/Native%20UI-Qt6%20%7C%20Swift%20%7C%20WinUI%203-0078D4.svg)](#architecture)
 
 </div>
 
@@ -18,9 +17,11 @@
 
 ## 📖 Overview
 
-**Redstone NBT** is a rejuvenated, desktop-grade Minecraft NBT and region file editor built from the ground up for modern operating systems. It is directly based on Justin Aquadro's legendary **NBTExplorer** and **Substrate** codebase, upgraded to **.NET 10** and **Avalonia UI** for cross-platform responsiveness on **Linux (Wayland & X11)**, **Windows 10/11**, and **macOS (Apple Silicon & Intel)**.
+**Redstone NBT** is a native, desktop-grade Minecraft NBT and world editor inspired by Justin Aquadro's classic **NBTExplorer**. Powered by a shared **Rust** core engine paired with true native OS interfaces—**Qt6** on Linux, **Swift / AppKit** on macOS, and **WinUI 3** on Windows—it starts almost instantly, uses minimal RAM, and requires no external `.NET` or JVM runtime.
 
-Whether you are debugging custom worlds, inspecting chunk sections in Anvil `.mca` files, editing player data `.dat` files, or tweaking Bedrock `.mcstructure` templates, **Redstone NBT** delivers native performance with zero lag and modern UI ergonomics.
+Full-era Minecraft format support:
+- **Java Edition:** Alpha / Beta / McRegion through **26.4.1** (`.mca`, `.mcr`, `.mcc` external chunks, LZ4 compression type 4, `.dat`, `.nbt`, `.schematic`, `.schem`, `.litematic`, Cubic Chunks).
+- **Bedrock Edition:** Legacy Pocket Edition through **26.70 / 26.71** (`level.dat` with lossless 8-byte header preservation, `.mcstructure`, and **LevelDB `db/`** world editing).
 
 ---
 
@@ -40,159 +41,131 @@ Whether you are debugging custom worlds, inspecting chunk sections in Anvil `.mc
 
 ---
 
-## ✨ Key Features & Modern Improvements
+## ✨ Key Features
 
-- 🗂️ **Custom View & Authentic NBTExplorer Sorting**: Group containers first just like classic NBTExplorer (Compounds first, Lists second, Scalars third, Arrays fourth), or switch on the fly via the **View** menu to *Alphabetical*, *By Tag Type*, or *File Order*.
-- 📥 **Seamless Drag & Drop**: Drag and drop any Minecraft NBT files, region files, or entire world folders directly anywhere onto the window to open them immediately (single or multiple items simultaneously).
-- ⚡ **In-Place Inline Value Editing**: Click any scalar tag value (or press `Enter` / `F2`) to edit values directly within the tree view row — no more annoying modal popups for simple integer, float, or string adjustments.
-- 🎨 **Context-Aware Dynamic Toolbar**: Tools automatically gray out and disable when not applicable (e.g. invalid tag additions on typed lists, editing non-scalar containers, or saving when no changes exist).
-- 💾 **Reactive Unsaved State Indicator**: The floppy disk icon dims when clean and lights up dynamically as soon as any open file, chunk, or tag is modified.
-- 📁 **New NBT File Creation (`Ctrl+N`)**: Create fresh uncompressed (`.nbt`), GZip-compressed (`.dat`), or Zlib-compressed NBT files directly with format selection and root Compound initialization.
-- 🔍 **Integrated High-Speed Search**: Fast, background search with on-demand results panel and smooth auto-expansion and scrolling straight to matching tags.
-- 🌐 **Universal Format Support**: Full backward and forward compatibility with legacy McRegion (`.mcr`), Anvil (`.mca` up through 1.21+), and Bedrock Little-Endian structures (`.mcstructure`, Bedrock `level.dat`).
-- 💎 **Authentic Pixel-Art Design**: Rejuvenated Minecraft-authentic aesthetic with a custom lapis-blue redstone dust icon and stylish red "NBT" lettering.
+- ⚡ **Native Rust Core:** Instant cold start, tiny executables (~2.3 MB), atomic saves (prevents `level.dat` corruption), and streaming search that scans entire Anvil/Bedrock worlds without expanding every chunk into RAM.
+- 🖥️ **True Native UI per OS:** Qt6 Widgets on Linux (Wayland & X11), Swift + AppKit Universal 2 on macOS (12 Monterey through Tahoe 26 / 27), and C++/WinRT WinUI 3 on Windows 10/11.
+- 🗂️ **4 Sort Modes:** *Group Containers First* (classic NBTExplorer default: Compounds → Lists → Scalars → Arrays), *Alphabetical (Natural Sort)*, *By Tag Type*, and *File Order* — re-sorting in place without losing unsaved edits.
+- ✏️ **In-Place Inline Value Editing:** Click any scalar value (or press `Enter` / `Ctrl+E`) to edit directly inline; dedicated array editor for Byte (with `0xNN` hex), Int, Long, and Short arrays.
+- 📋 **Cross-Window Clipboard & Reordering:** Full Cut/Copy/Paste with automatic `(Copy N)` deduplication and list reordering (`Ctrl+Up` / `Ctrl+Down`).
+- 📥 **Drag & Drop + Double-Click Associations:** Drop single or multiple files/folders anywhere on the window, or open directly from your OS file manager.
+- 🔍 **Streaming Search:** Case-insensitive search across open files, `.mca` chunks, and Bedrock LevelDB databases with an on-demand results panel that auto-expands straight to the match.
 
 ---
 
 ## 🗂️ Supported Data Formats
 
-| Format | Extensions | Description |
+| Format | Extensions / Folder | Description |
 |---|---|---|
-| **Java Region Files** | `.mca`, `.mcr` | Anvil & McRegion world chunks (compression versions 1, 2, and 3 uncompressed) |
-| **Java NBT Data Files** | `.dat`, `.dat_old`, `.dat_mcr` | `level.dat`, player data, advancements, maps, scoreboard, village/raid data |
-| **Structure Files** | `.nbt` | Minecraft vanilla structure templates and custom exports |
-| **Schematics** | `.schematic`, `.schem` | MCEdit, WorldEdit, and Sponge schematic files |
-| **Bedrock Structures** | `.mcstructure` | Minecraft Bedrock Little-Endian structure exports |
-| **Bedrock World Data** | `level.dat` | Bedrock `level.dat` with 8-byte header auto-detection and LE decoding |
+| **Java Region Files** | `.mca`, `.mcr`, `.mcc` | Anvil & McRegion chunks (`region/`, `entities/`, `poi/`), GZip (1), Zlib (2), Uncompressed (3), **LZ4 (4)**, external `.mcc` overflow chunks |
+| **Cubic Chunks Regions** | `r2.<x>.<y>.<z>.mca`/`.mcr` | Legacy modded Cubic Chunks region files |
+| **Java NBT Data Files** | `.dat`, `.dat_old`, `.dat_mcr` | `level.dat`, player data, maps, scoreboards, raids, Java Modified UTF-8 strings |
+| **Structures & Schematics** | `.nbt`, `.schematic`, `.schem`, `.litematic` | Vanilla structures, MCEdit, WorldEdit, Sponge v1–v3, Litematica |
+| **Bedrock Structures & Data** | `.mcstructure`, `level.dat`, `level.dat_old` | Little-Endian NBT with lossless 8-byte `level.dat` header preservation |
+| **Bedrock World Databases** | `db/` (LevelDB) | Direct editing of `~local_player`, `player_server_*`, `actorprefix*`, `scoreboard`, `map_*`, and chunk BlockEntities (Zlib / ZlibRaw / Snappy) |
 
 ---
 
 ## ⌨️ Keyboard Shortcuts
 
-| Shortcut | Action | Description |
+| Shortcut (Linux / Windows) | macOS | Action |
 |---|---|---|
-| `Ctrl + N` | **New File** | Create a new NBT file with format selection |
-| `Ctrl + O` | **Open File** | Open any supported Minecraft NBT or Region file |
-| `Ctrl + Shift + O` | **Open Folder** | Open an entire world directory or save folder |
-| `Ctrl + S` | **Save All** | Save all modified open files and chunks |
-| `Ctrl + Shift + S` | **Save As** | Export current NBT tree to a new file |
-| `F5` | **Refresh** | Reload active node or all roots from disk |
-| `Ctrl + E` / `Enter` | **Edit Value** | Edit scalar tag value in-place |
-| `Ctrl + R` / `F2` | **Rename** | Rename selected tag |
-| `Delete` | **Delete** | Delete selected tag or node |
-| `Ctrl + X` | **Cut** | Cut selected tag to clipboard |
-| `Ctrl + C` | **Copy** | Copy selected tag to clipboard |
-| `Ctrl + V` | **Paste** | Paste tag into selected container |
-| `Ctrl + Up` / `Down` | **Reorder** | Move tag up/down inside ordered lists |
-| `Ctrl + F` | **Find** | Focus search input |
-| `F3` | **Find Next** | Jump to next search result |
+| `Ctrl + N` | `⌘ + N` | **New NBT File** |
+| `Ctrl + O` | `⌘ + O` | **Open File** |
+| `Ctrl + Shift + O` | `⇧ + ⌘ + O` | **Open Folder** |
+| `Ctrl + W` | `⌘ + W` | **Close Selected Root** |
+| `Ctrl + S` | `⌘ + S` | **Save All** |
+| `Ctrl + Shift + S` | `⇧ + ⌘ + S` | **Save As** |
+| `F5` | `⇧ + ⌘ + R` | **Refresh** |
+| `Ctrl + E` / `Enter` | `⌘ + E` / `Return` | **Edit Value** |
+| `Ctrl + R` / `F2` | `⌘ + R` | **Rename** |
+| `Delete` | `⌫` | **Delete** |
+| `Ctrl + X` / `C` / `V` | `⌘ + X` / `C` / `V` | **Cut / Copy / Paste** |
+| `Ctrl + Up` / `Down` | `⌘ + ↑` / `↓` | **Reorder List Item** |
+| `Ctrl + F` | `⌘ + F` | **Find** |
+| `F3` | `⌘ + G` | **Find Next** |
+
+---
+
+## 🏗️ Architecture
+
+```text
+RedstoneNBT/
+├── core/             # Shared Rust engine (NBT BE/LE/MUTF-8, LZ4, Anvil/McRegion/.mcc, Bedrock LevelDB, Tree, Search)
+├── core-ffi/         # Safe Rust↔C++ CXX bridge (Linux Qt6)
+├── core-capi/        # C ABI staticlib bridge (macOS Swift & Windows WinUI 3)
+├── linux-qt/         # Native Linux UI (C++20 + Qt6 Widgets)
+├── macos-swift/      # Native macOS 12+ UI (Swift + AppKit Universal 2 arm64/x86_64)
+├── windows-winui/    # Native Windows UI (C++20 + WinUI 3 + Inno Setup installer)
+├── assets/           # Shared icons (.png, .ico, .icns)
+└── net.old/          # Archived legacy .NET 10 + Avalonia v1.0.2 implementation
+```
 
 ---
 
 ## 🚀 Installation & Downloads
 
-Pre-compiled standalone releases for all major platforms and CPU architectures (x86_64 & ARM64) are available on the [GitHub Releases Page](https://github.com/Raul1x9/RedstoneNBT/releases).
+Pre-built native packages are available on the [GitHub Releases Page](https://github.com/Raul1x9/RedstoneNBT/releases) and via [GitHub Actions Artifacts](https://github.com/Raul1x9/RedstoneNBT/actions).
 
-### 🐧 Linux
-
-#### Option 1: Debian / Ubuntu (`.deb`)
-Download the `.deb` package matching your architecture:
-- **x86_64 (Intel/AMD)**: `redstone-nbt_1.0.2_amd64.deb`
-- **ARM64 (Raspberry Pi, Ampere, etc.)**: `redstone-nbt_1.0.2_arm64.deb`
-
-Install using `apt`:
+### 🐧 Linux (Qt6)
+Download `redstone-nbt-2.0.0-linux-x64-qt6.tar.gz`, extract, and run:
 ```bash
-sudo apt install ./redstone-nbt_1.0.2_amd64.deb
-# or on ARM64:
-# sudo apt install ./redstone-nbt_1.0.2_arm64.deb
-```
-This automatically registers Redstone NBT in your desktop application launcher (GNOME, KDE Plasma, XFCE, etc.) with desktop icon and MIME file associations.
-
-#### Option 2: Portable Tarball (`.tar.gz`) or Zip (`.zip`)
-Works on any Linux distribution (Arch, Fedora, openSUSE, Debian, etc.):
-```bash
-# For x86_64:
-tar -xzf redstone-nbt-1.0.2-linux-x64.tar.gz
-cd redstone-nbt-1.0.2-linux-x64
-./redstone-nbt
-
-# For ARM64:
-tar -xzf redstone-nbt-1.0.2-linux-arm64.tar.gz
-cd redstone-nbt-1.0.2-linux-arm64
+tar -xzf redstone-nbt-2.0.0-linux-x64-qt6.tar.gz
 ./redstone-nbt
 ```
+*(Requires system `qt6-base` / `libqt6widgets6`.)*
 
----
-
-### 🪟 Windows
-
-Self-contained portable builds available for both 64-bit Intel/AMD and ARM64 Windows PCs:
-- **x86_64**: `redstone-nbt-1.0.2-win-x64.zip`
-- **ARM64**: `redstone-nbt-1.0.2-win-arm64.zip`
-
-1. Download the `.zip` archive for your CPU architecture.
-2. Extract the folder anywhere on your computer.
-3. Double-click `redstone-nbt.exe` (or `RedstoneNBT.exe`) to launch immediately. No .NET runtime or installer required!
-
----
-
-### 🍎 macOS
-
-Self-contained native application bundles (`Redstone NBT.app`) available in `.tar.gz` and `.zip` format:
-- **Apple Silicon (M1 / M2 / M3 / M4)**: `redstone-nbt-1.0.2-osx-arm64.tar.gz` (or `.zip`)
-- **Intel Macs (x86_64)**: `redstone-nbt-1.0.2-osx-x64.tar.gz` (or `.zip`)
-
-#### Installation:
-1. Download the archive for your Mac (`arm64` for Apple Silicon or `x64` for Intel).
-2. Extract the archive to get `Redstone NBT.app`.
-3. Move `Redstone NBT.app` to your `/Applications` folder.
+### 🍎 macOS (Universal 2 — Apple Silicon & Intel, macOS 12+)
+Download **`redstone-nbt-2.0.0-macos-universal.tar.gz`** (or `.zip`), extract `Redstone NBT.app`, and drag it to `/Applications`.
 
 > [!NOTE]
-> **First-Time Launch on macOS (Apple Gatekeeper)**:
-> Because Redstone NBT is a community open-source project and not signed with a paid Apple Developer certificate, macOS Gatekeeper may show *"Redstone NBT is damaged and can't be opened"* or block execution upon first launch.
-> 
-> To clear the quarantine flag and launch the application:
-> 1. Open **Terminal** and run:
->    ```bash
->    xattr -dr com.apple.quarantine "/Applications/Redstone NBT.app"
->    ```
-> 2. Or **Control-click (Right-click)** `Redstone NBT.app` in Finder, select **Open**, and confirm **Open** (on macOS Sequoia / Sonoma, you can also go to **System Settings > Privacy & Security** and click **Open Anyway**).
+> **First-Time Launch on macOS (Gatekeeper):**
+> Because Redstone NBT is open-source and not signed with a paid Apple Developer ID, run once in Terminal after moving to `/Applications`:
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/Redstone NBT.app"
+> ```
+> Or **Control-click** `Redstone NBT.app` → **Open**.
+
+### 🪟 Windows (10 / 11 — x64 & ARM64)
+- **Installer (Recommended):** Run `redstone-nbt-2.0.0-win-x64-setup.exe` (or `arm64-setup.exe`). Supports per-user installation with no admin rights required and optional file associations for `.nbt`, `.mca`, `.mcr`, `.schematic`, `.schem`, `.litematic`, `.mcstructure`, and `.dat`.
+- **Portable:** Extract `redstone-nbt-2.0.0-win-x64-portable.zip` and run `RedstoneNBT.exe`.
 
 ---
 
 ## 🛠️ Building from Source
 
-### Prerequisites
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-
-### Clone & Build
+### Rust Core Tests (All Platforms)
 ```bash
-git clone https://github.com/Raul1x9/RedstoneNBT.git
-cd RedstoneNBT
-
-# Restore and build the entire solution
-dotnet build RedstoneNBT.sln
-
-# Run directly
-dotnet run --project src/RedstoneNBT/RedstoneNBT.csproj
+cargo test -p redstone-nbt-core
 ```
 
-### Packaging All Distributions
-To cross-compile and generate all release archives (`.tar.gz`, `.zip`, `.deb`):
+### Linux (Qt6 + CMake)
 ```bash
-./packaging/build_packages.sh
+cmake -S linux-qt -B linux-qt/build -DCMAKE_BUILD_TYPE=Release
+cmake --build linux-qt/build -j$(nproc)
+./linux-qt/build/redstone-nbt-qt
 ```
+
+### macOS (Swift + AppKit Universal 2, macOS 12+)
+Requires Xcode Command Line Tools and `rustup target add x86_64-apple-darwin aarch64-apple-darwin`:
+```bash
+./macos-swift/build_macos_app.sh
+open "macos-swift/build/Redstone NBT.app"
+```
+
+### Windows (WinUI 3 + Inno Setup)
+Requires Visual Studio Build Tools (C++ Desktop + Windows App SDK), Rust, NuGet, and Inno Setup 6:
+```powershell
+.\windows-winui\build_windows_winui.ps1 -Platform x64 -Configuration Release -BuildInstaller
+```
+
+*(The archived legacy `.NET 10` / Avalonia v1.0.2 source remains preserved in [`net.old/`](net.old/).)*
 
 ---
 
 ## 📜 License & Credits
 
-- **Author & Maintainer**: Raul1x9 ([@Raul1x9](https://github.com/Raul1x9)) & Redstone NBT Contributors.
-- **Contributing**: See our **[Contributing Guide](CONTRIBUTING.md)** for issue reporting and pull request workflows.
-- **Original Upstream Author**: Justin Aquadro ([@jaquadro](https://github.com/jaquadro)), creator of the original [NBTExplorer](https://github.com/jaquadro/NBTExplorer) and [Substrate](https://github.com/jaquadro/Substrate) library (licensed under MIT).
-- **License**: Released under the **[GNU General Public License v3.0 (GPLv3)](LICENSE)**.
-
-```text
-Copyright (C) 2026 Raul1x9 and Redstone NBT Contributors
-Copyright (C) 2011 Justin Aquadro (NBTExplorer & Substrate upstream components)
-```
+- **Author & Maintainer:** Raul1x9 ([@Raul1x9](https://github.com/Raul1x9)) & Redstone NBT Contributors.
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Original Upstream Author:** Justin Aquadro ([@jaquadro](https://github.com/jaquadro)), creator of [NBTExplorer](https://github.com/jaquadro/NBTExplorer) and [Substrate](https://github.com/jaquadro/Substrate) (MIT).
+- **License:** [GNU General Public License v3.0 (GPLv3)](LICENSE).

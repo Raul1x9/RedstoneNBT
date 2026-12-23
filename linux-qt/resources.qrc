@@ -1,0 +1,34 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="redstone-nbt.png">../assets/redstone-nbt.png</file>
+        <file alias="redstone-nbt-256.png">../assets/redstone-nbt-256.png</file>
+        <file alias="document-24.png">../assets/document-24.png</file>
+        <file alias="folder-open-document.png">../assets/folder-open-document.png</file>
+        <file alias="folder-open.png">../assets/folder-open.png</file>
+        <file alias="disk.png">../assets/disk.png</file>
+        <file alias="arrow-circle-double-135.png">../assets/arrow-circle-double-135.png</file>
+        <file alias="scissors.png">../assets/scissors.png</file>
+        <file alias="document-copy.png">../assets/document-copy.png</file>
+        <file alias="clipboard-paste.png">../assets/clipboard-paste.png</file>
+        <file alias="edit-replace.png">../assets/edit-replace.png</file>
+        <file alias="pencil.png">../assets/pencil.png</file>
+        <file alias="cross.png">../assets/cross.png</file>
+        <file alias="document-attribute-b.png">../assets/document-attribute-b.png</file>
+        <file alias="document-attribute-s.png">../assets/document-attribute-s.png</file>
+        <file alias="document-attribute-i.png">../assets/document-attribute-i.png</file>
+        <file alias="document-attribute-l.png">../assets/document-attribute-l.png</file>
+        <file alias="document-attribute-f.png">../assets/document-attribute-f.png</file>
+        <file alias="document-attribute-d.png">../assets/document-attribute-d.png</file>
+        <file alias="edit-code-b.png">../assets/edit-code-b.png</file>
+        <file alias="edit-code-i.png">../assets/edit-code-i.png</file>
+        <file alias="edit-code-l.png">../assets/edit-code-l.png</file>
+        <file alias="edit-code-s.png">../assets/edit-code-s.png</file>
+        <file alias="edit-small-caps.png">../assets/edit-small-caps.png</file>
+        <file alias="edit-list.png">../assets/edit-list.png</file>
+        <file alias="binocular.png">../assets/binocular.png</file>
+        <file alias="binocular--arrow.png">../assets/binocular--arrow.png</file>
+        <file alias="wooden-box.png">../assets/wooden-box.png</file>
+        <file alias="box.png">../assets/box.png</file>
+        <file alias="block.png">../assets/block.png</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,19 @@
+[package]
+name = "redstone-nbt-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "High-performance native Rust NBT, Anvil/McRegion, Cubic Chunks, and Bedrock LevelDB engine for Redstone NBT"
+
+[dependencies]
+flate2.workspace = true
+lz4_flex.workspace = true
+xxhash-rust.workspace = true
+cesu8.workspace = true
+indexmap.workspace = true
+rusty-leveldb.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile = "3.19"

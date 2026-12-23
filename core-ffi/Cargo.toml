@@ -1,0 +1,17 @@
+[package]
+name = "redstone-nbt-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Safe CXX C++20 bridge exposing redstone-nbt-core to Qt6 (Linux) and WinUI 3 (Windows)"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+redstone-nbt-core = { path = "../core" }
+cxx = "1.0"
+
+[build-dependencies]
+cxx-build = "1.0"

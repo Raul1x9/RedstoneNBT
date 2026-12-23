@@ -9,3 +9,14 @@ dist/
 *.swp
 .*.swp
 *~
+
+# Native Rust / Qt6 / Swift / WinUI 3 build outputs
+target/
+core-ffi/generated/
+linux-qt/build/
+macos-swift/build/
+windows-winui/packages/
+windows-winui/x64/
+windows-winui/ARM64/
+windows-winui/Generated Files/
+windows-winui/dist/

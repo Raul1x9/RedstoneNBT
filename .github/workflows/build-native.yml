@@ -1,0 +1,98 @@
+name: Build Native Redstone NBT (Linux Qt6, macOS Swift, Windows WinUI 3)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  rust-core-tests:
+    name: Rust Core Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run redstone-nbt-core integration tests
+        run: cargo test -p redstone-nbt-core -- --nocapture
+
+  linux-qt6:
+    name: Linux Native (Rust + Qt6)
+    needs: rust-core-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Qt6 Widgets dev dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev cmake g++ ninja-build
+      - name: Build Linux Qt6 Release
+        run: |
+          cmake -S linux-qt -B linux-qt/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build linux-qt/build
+          strip linux-qt/build/redstone-nbt-qt
+          mkdir -p dist-native
+          cp linux-qt/build/redstone-nbt-qt dist-native/redstone-nbt
+          tar -czf dist-native/redstone-nbt-2.0.0-linux-x64-qt6.tar.gz -C dist-native redstone-nbt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: redstone-nbt-linux-x64-qt6
+          path: dist-native/redstone-nbt-2.0.0-linux-x64-qt6.tar.gz
+
+  macos-swift:
+    name: macOS Native Universal 2 (Rust + Swift/AppKit)
+    needs: rust-core-tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - name: Build Universal 2 Redstone NBT.app (macOS 12+)
+        run: |
+          chmod +x macos-swift/build_macos_app.sh
+          ./macos-swift/build_macos_app.sh
+          cd macos-swift/build
+          tar -czf redstone-nbt-2.0.0-macos-universal.tar.gz "Redstone NBT.app"
+          zip -rq redstone-nbt-2.0.0-macos-universal.zip "Redstone NBT.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: redstone-nbt-macos-universal
+          path: |
+            macos-swift/build/redstone-nbt-2.0.0-macos-universal.tar.gz
+            macos-swift/build/redstone-nbt-2.0.0-macos-universal.zip
+
+  windows-winui3:
+    name: Windows Native (Rust + WinUI 3, ${{ matrix.platform }})
+    needs: rust-core-tests
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - platform: x64
+            rust_target: x86_64-pc-windows-msvc
+          - platform: ARM64
+            rust_target: aarch64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - uses: microsoft/setup-msbuild@v2
+      - uses: nuget/setup-nuget@v2
+      - name: Build WinUI 3 Portable Zip & Inno Setup Installer (.exe)
+        shell: pwsh
+        run: |
+          ./windows-winui/build_windows_winui.ps1 -Platform ${{ matrix.platform }} -Configuration Release -Version 2.0.0 -BuildInstaller
+      - uses: actions/upload-artifact@v4
+        with:
+          name: redstone-nbt-win-${{ matrix.platform }}-winui3
+          path: |
+            windows-winui/dist/*-portable.zip
+            windows-winui/dist/*-setup.exe

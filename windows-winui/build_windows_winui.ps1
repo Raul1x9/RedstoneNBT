@@ -1,0 +1,58 @@
+param(
+    [ValidateSet("x64", "ARM64")]
+    [string]$Platform = "x64",
+    [ValidateSet("Release", "Debug")]
+    [string]$Configuration = "Release",
+    [string]$Version = "2.0.0",
+    [switch]$BuildInstaller
+)
+
+$ErrorActionPreference = "Stop"
+
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$NativeDir = Split-Path -Parent $ScriptDir
+$RustTarget = if ($Platform -eq "ARM64") { "aarch64-pc-windows-msvc" } else { "x86_64-pc-windows-msvc" }
+$ArchSuffix = if ($Platform -eq "ARM64") { "arm64" } else { "x64" }
+
+Write-Host "=== [1/4] Building Rust redstone-nbt-capi ($RustTarget) ==="
+Push-Location $NativeDir
+rustup target add $RustTarget
+cargo build --release -p redstone-nbt-capi --target $RustTarget
+Pop-Location
+
+Write-Host "=== [2/4] Restoring NuGet packages (Windows App SDK + C++/WinRT) ==="
+Push-Location $ScriptDir
+nuget restore packages.config -PackagesDirectory packages
+
+Write-Host "=== [3/4] Building WinUI 3 Native App ($Configuration | $Platform) ==="
+msbuild RedstoneNBT.vcxproj /p:Configuration=$Configuration /p:Platform=$Platform /m
+
+$OutDir = Join-Path $ScriptDir "$Platform\$Configuration"
+$DistDir = Join-Path $ScriptDir "dist"
+New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
+
+$ZipPath = Join-Path $DistDir "redstone-nbt-$Version-win-$ArchSuffix-portable.zip"
+if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+Compress-Archive -Path "$OutDir\*" -DestinationPath $ZipPath
+Write-Host "Portable archive created: $ZipPath"
+
+if ($BuildInstaller) {
+    Write-Host "=== [4/4] Building Inno Setup Installer (.exe) ==="
+    $Iscc = Get-Command iscc -ErrorAction SilentlyContinue
+    if (-not $Iscc) {
+        $DefaultIscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+        if (Test-Path $DefaultIscc) {
+            $IsccPath = $DefaultIscc
+        } else {
+            throw "Inno Setup 6 (iscc.exe) not found. Install Inno Setup 6 or run on GitHub Actions windows-latest."
+        }
+    } else {
+        $IsccPath = $Iscc.Source
+    }
+
+    & $IsccPath "/DAppVersion=$Version" "/DPlatform=$Platform" "/DSourceDir=$OutDir" "/DOutputDir=$DistDir" (Join-Path $ScriptDir "installer.iss")
+    Write-Host "Installer created in: $DistDir"
+}
+
+Pop-Location
+Write-Host "Build complete!"

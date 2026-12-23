@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "core",
+    "core-ffi",
+    "core-capi",
+]
+
+[workspace.package]
+version = "2.0.0-dev"
+edition = "2024"
+license = "GPL-3.0-only"
+authors = ["Raul1x9"]
+
+[workspace.dependencies]
+flate2 = "1.1"
+lz4_flex = "0.14"
+xxhash-rust = { version = "0.8", features = ["xxh32"] }
+cesu8 = "1.1"
+indexmap = "2.9"
+rusty-leveldb = "4.0"
+thiserror = "2.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
