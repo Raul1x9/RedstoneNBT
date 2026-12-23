@@ -1,24 +1,60 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds native Universal 2 (arm64 + x86_64) Redstone NBT.app targeting macOS 12.0+ (Monterey -> Tahoe 26 / 27)
-# Requires only macOS Command Line Tools (swiftc, lipo, codesign) + rustup (x86_64-apple-darwin & aarch64-apple-darwin).
+# Builds a single-architecture native Redstone NBT.app targeting macOS 12.0+ (Monterey -> Tahoe 26 / 27).
+# Usage:
+#   ./macos-swift/build_macos_app.sh --arch arm64   # Apple Silicon (M1/M2/M3/M4)
+#   ./macos-swift/build_macos_app.sh --arch x64     # Intel (x86_64)
+# Requires only macOS Command Line Tools (swiftc, codesign) + rustup.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 NATIVE_DIR="${REPO_ROOT}"
 VERSION="2.0.0"
 
+HOST_ARCH="$(uname -m)"
+ARCH=""
+if [[ "${1:-}" == "--arch" && -n "${2:-}" ]]; then
+    ARCH="$2"
+elif [[ -n "${1:-}" && "${1:-}" != "--arch" ]]; then
+    ARCH="$1"
+else
+    if [[ "${HOST_ARCH}" == "arm64" ]]; then
+        ARCH="arm64"
+    else
+        ARCH="x64"
+    fi
+fi
+
+case "${ARCH}" in
+    arm64|aarch64)
+        ARCH="arm64"
+        RUST_TARGET="aarch64-apple-darwin"
+        SWIFT_TARGET="arm64-apple-macos12.0"
+        ;;
+    x64|x86_64)
+        ARCH="x64"
+        RUST_TARGET="x86_64-apple-darwin"
+        SWIFT_TARGET="x86_64-apple-macos12.0"
+        ;;
+    *)
+        echo "Unsupported arch '${ARCH}'. Use 'arm64' (Apple Silicon) or 'x64' (Intel)." >&2
+        exit 1
+        ;;
+esac
+
 export PATH="$HOME/.cargo/bin:$PATH"
 export MACOSX_DEPLOYMENT_TARGET="12.0"
 
-echo "=== [1/4] Building Rust redstone-nbt-capi for x86_64 and arm64 ==="
+echo "=== [1/3] Building Rust redstone-nbt-capi (${RUST_TARGET}) ==="
 cd "${NATIVE_DIR}"
-cargo build --release -p redstone-nbt-capi --target x86_64-apple-darwin
-cargo build --release -p redstone-nbt-capi --target aarch64-apple-darwin
+cargo build --release -p redstone-nbt-capi --target "${RUST_TARGET}"
 
-OUT_BUILD="${SCRIPT_DIR}/build"
-mkdir -p "${OUT_BUILD}"
+OUT_BUILD="${SCRIPT_DIR}/build/${ARCH}"
+APP_DIR="${OUT_BUILD}/Redstone NBT.app"
+rm -rf "${APP_DIR}"
+mkdir -p "${APP_DIR}/Contents/MacOS"
+mkdir -p "${APP_DIR}/Contents/Resources/Icons"
 
 SWIFT_SOURCES=(
     "${SCRIPT_DIR}/Sources/RedstoneNBT/RustBridge.swift"
@@ -29,38 +65,18 @@ SWIFT_SOURCES=(
 )
 HEADER="${NATIVE_DIR}/core-capi/include/redstone_nbt_capi.h"
 
-echo "=== [2/4] Compiling Swift + AppKit for x86_64-apple-macos12.0 ==="
+echo "=== [2/3] Compiling Swift + AppKit (${SWIFT_TARGET}) ==="
 swiftc -O -whole-module-optimization \
-    -target x86_64-apple-macos12.0 \
+    -target "${SWIFT_TARGET}" \
     -import-objc-header "${HEADER}" \
     "${SWIFT_SOURCES[@]}" \
-    -L"${NATIVE_DIR}/target/x86_64-apple-darwin/release" \
+    -L"${NATIVE_DIR}/target/${RUST_TARGET}/release" \
     -lredstone_nbt_capi \
     -framework AppKit -framework Foundation \
-    -o "${OUT_BUILD}/RedstoneNBT-x86_64"
-
-echo "=== [3/4] Compiling Swift + AppKit for arm64-apple-macos12.0 ==="
-swiftc -O -whole-module-optimization \
-    -target arm64-apple-macos12.0 \
-    -import-objc-header "${HEADER}" \
-    "${SWIFT_SOURCES[@]}" \
-    -L"${NATIVE_DIR}/target/aarch64-apple-darwin/release" \
-    -lredstone_nbt_capi \
-    -framework AppKit -framework Foundation \
-    -o "${OUT_BUILD}/RedstoneNBT-arm64"
-
-echo "=== [4/4] Assembling Universal 2 Redstone NBT.app Bundle ==="
-APP_DIR="${OUT_BUILD}/Redstone NBT.app"
-rm -rf "${APP_DIR}"
-mkdir -p "${APP_DIR}/Contents/MacOS"
-mkdir -p "${APP_DIR}/Contents/Resources/Icons"
-
-lipo -create \
-    "${OUT_BUILD}/RedstoneNBT-x86_64" \
-    "${OUT_BUILD}/RedstoneNBT-arm64" \
-    -output "${APP_DIR}/Contents/MacOS/RedstoneNBT"
+    -o "${APP_DIR}/Contents/MacOS/RedstoneNBT"
 chmod +x "${APP_DIR}/Contents/MacOS/RedstoneNBT"
 
+echo "=== [3/3] Assembling Redstone NBT.app (${ARCH}) ==="
 # Copy macOS .icns and all 16x16/256x256 pixel-art PNG icons
 cp "${REPO_ROOT}/assets/redstone-nbt.icns" "${APP_DIR}/Contents/Resources/redstone-nbt.icns"
 cp "${REPO_ROOT}/assets/"*.png "${APP_DIR}/Contents/Resources/Icons/"
@@ -123,7 +139,7 @@ EOF
 # Ad-hoc sign so Apple Silicon (arm64) & modern macOS run cleanly after clearing quarantine
 codesign --force --deep --sign - "${APP_DIR}"
 
-echo "=== Build Complete ==="
+echo "=== Build Complete (${ARCH}) ==="
 file "${APP_DIR}/Contents/MacOS/RedstoneNBT"
 du -sh "${APP_DIR}"
-ls -lh "${OUT_BUILD}/RedstoneNBT-x86_64" "${OUT_BUILD}/RedstoneNBT-arm64" "${APP_DIR}/Contents/MacOS/RedstoneNBT"
+ls -lh "${APP_DIR}/Contents/MacOS/RedstoneNBT"

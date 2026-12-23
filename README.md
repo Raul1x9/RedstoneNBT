@@ -44,7 +44,7 @@ Full-era Minecraft format support:
 ## ✨ Key Features
 
 - ⚡ **Native Rust Core:** Instant cold start, tiny executables (~2.3 MB), atomic saves (prevents `level.dat` corruption), and streaming search that scans entire Anvil/Bedrock worlds without expanding every chunk into RAM.
-- 🖥️ **True Native UI per OS:** Qt6 Widgets on Linux (Wayland & X11), Swift + AppKit Universal 2 on macOS (12 Monterey through Tahoe 26 / 27), and C++/WinRT WinUI 3 on Windows 10/11.
+- 🖥️ **True Native UI per OS:** Qt6 Widgets on Linux (`x64` & `arm64`, Wayland & X11), Swift + AppKit on macOS (separate Apple Silicon `arm64` & Intel `x64` builds, macOS 12 Monterey through Tahoe 26 / 27), and C++/WinRT WinUI 3 on Windows 10/11 (`x64` & `ARM64`).
 - 🗂️ **4 Sort Modes:** *Group Containers First* (classic NBTExplorer default: Compounds → Lists → Scalars → Arrays), *Alphabetical (Natural Sort)*, *By Tag Type*, and *File Order* — re-sorting in place without losing unsaved edits.
 - ✏️ **In-Place Inline Value Editing:** Click any scalar value (or press `Enter` / `Ctrl+E`) to edit directly inline; dedicated array editor for Byte (with `0xNN` hex), Int, Long, and Short arrays.
 - 📋 **Cross-Window Clipboard & Reordering:** Full Cut/Copy/Paste with automatic `(Copy N)` deduplication and list reordering (`Ctrl+Up` / `Ctrl+Down`).
@@ -95,7 +95,7 @@ RedstoneNBT/
 ├── core-ffi/         # Safe Rust↔C++ CXX bridge (Linux Qt6)
 ├── core-capi/        # C ABI staticlib bridge (macOS Swift & Windows WinUI 3)
 ├── linux-qt/         # Native Linux UI (C++20 + Qt6 Widgets)
-├── macos-swift/      # Native macOS 12+ UI (Swift + AppKit Universal 2 arm64/x86_64)
+├── macos-swift/      # Native macOS 12+ UI (Swift + AppKit, separate arm64 & x64 builds)
 ├── windows-winui/    # Native Windows UI (C++20 + WinUI 3 + Inno Setup installer)
 ├── assets/           # Shared icons (.png, .ico, .icns)
 └── net.old/          # Archived legacy .NET 10 + Avalonia v1.0.2 implementation
@@ -107,16 +107,20 @@ RedstoneNBT/
 
 Pre-built native packages are available on the [GitHub Releases Page](https://github.com/Raul1x9/RedstoneNBT/releases) and via [GitHub Actions Artifacts](https://github.com/Raul1x9/RedstoneNBT/actions).
 
-### 🐧 Linux (Qt6)
-Download `redstone-nbt-2.0.0-linux-x64-qt6.tar.gz`, extract, and run:
+### 🐧 Linux (Qt6 — x64 & ARM64)
+Download `redstone-nbt-2.0.0-linux-x64-qt6.tar.gz` (or `linux-arm64-qt6.tar.gz`), extract, and run:
 ```bash
 tar -xzf redstone-nbt-2.0.0-linux-x64-qt6.tar.gz
 ./redstone-nbt
 ```
 *(Requires system `qt6-base` / `libqt6widgets6`.)*
 
-### 🍎 macOS (Universal 2 — Apple Silicon & Intel, macOS 12+)
-Download **`redstone-nbt-2.0.0-macos-universal.tar.gz`** (or `.zip`), extract `Redstone NBT.app`, and drag it to `/Applications`.
+### 🍎 macOS (Apple Silicon `arm64` & Intel `x64`, macOS 12+)
+Download the build for your Mac:
+- **Apple Silicon (M1 / M2 / M3 / M4):** `redstone-nbt-2.0.0-macos-arm64.tar.gz` (or `.zip`)
+- **Intel Mac:** `redstone-nbt-2.0.0-macos-x64.tar.gz` (or `.zip`)
+
+Extract `Redstone NBT.app` and drag it to `/Applications`.
 
 > [!NOTE]
 > **First-Time Launch on macOS (Gatekeeper):**
@@ -146,15 +150,16 @@ cmake --build linux-qt/build -j$(nproc)
 ./linux-qt/build/redstone-nbt-qt
 ```
 
-### macOS (Swift + AppKit Universal 2, macOS 12+)
-Requires Xcode Command Line Tools and `rustup target add x86_64-apple-darwin aarch64-apple-darwin`:
+### macOS (Swift + AppKit, macOS 12+)
+Requires Xcode Command Line Tools and the Rust target (`aarch64-apple-darwin` or `x86_64-apple-darwin`):
 ```bash
-./macos-swift/build_macos_app.sh
-open "macos-swift/build/Redstone NBT.app"
+./macos-swift/build_macos_app.sh --arch arm64   # Apple Silicon
+./macos-swift/build_macos_app.sh --arch x64     # Intel
+open "macos-swift/build/arm64/Redstone NBT.app"
 ```
 
 ### Windows (WinUI 3 + Inno Setup)
-Requires Visual Studio Build Tools (C++ Desktop + Windows App SDK), Rust, NuGet, and Inno Setup 6:
+Requires Visual Studio Build Tools (C++ Desktop + Windows App SDK), Rust, and Inno Setup 6:
 ```powershell
 .\windows-winui\build_windows_winui.ps1 -Platform x64 -Configuration Release -BuildInstaller
 ```

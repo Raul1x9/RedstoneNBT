@@ -54,27 +54,37 @@ jobs:
           path: dist-native/redstone-nbt-2.0.0-linux-${{ matrix.arch }}-qt6.tar.gz
 
   macos-swift:
-    name: macOS Native Universal 2 (Rust + Swift/AppKit)
+    name: macOS Native (Rust + Swift/AppKit, ${{ matrix.label }})
     needs: rust-core-tests
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            label: Apple Silicon arm64
+            rust_target: aarch64-apple-darwin
+          - arch: x64
+            label: Intel x64
+            rust_target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-apple-darwin,aarch64-apple-darwin
-      - name: Build Universal 2 Redstone NBT.app (macOS 12+)
+          targets: ${{ matrix.rust_target }}
+      - name: Build Redstone NBT.app (${{ matrix.arch }}, macOS 12+)
         run: |
           chmod +x macos-swift/build_macos_app.sh
-          ./macos-swift/build_macos_app.sh
-          cd macos-swift/build
-          tar -czf redstone-nbt-2.0.0-macos-universal.tar.gz "Redstone NBT.app"
-          zip -rq redstone-nbt-2.0.0-macos-universal.zip "Redstone NBT.app"
+          ./macos-swift/build_macos_app.sh --arch ${{ matrix.arch }}
+          cd macos-swift/build/${{ matrix.arch }}
+          tar -czf redstone-nbt-2.0.0-macos-${{ matrix.arch }}.tar.gz "Redstone NBT.app"
+          zip -rq redstone-nbt-2.0.0-macos-${{ matrix.arch }}.zip "Redstone NBT.app"
       - uses: actions/upload-artifact@v7
         with:
-          name: redstone-nbt-macos-universal
+          name: redstone-nbt-macos-${{ matrix.arch }}
           path: |
-            macos-swift/build/redstone-nbt-2.0.0-macos-universal.tar.gz
-            macos-swift/build/redstone-nbt-2.0.0-macos-universal.zip
+            macos-swift/build/${{ matrix.arch }}/redstone-nbt-2.0.0-macos-${{ matrix.arch }}.tar.gz
+            macos-swift/build/${{ matrix.arch }}/redstone-nbt-2.0.0-macos-${{ matrix.arch }}.zip
 
   windows-winui3:
     name: Windows Native (Rust + WinUI 3, ${{ matrix.platform }})
